@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الخلايا والإشارات التفاعلية — إعداد المعلم: محمد عمران</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* إعدادات الخط العام والتنسيق المتجاوب للمنصة التعليمية العربية */
+        :root {
+            --bg-canvas: #f8f7fc;
+            --surface-card: #ffffff;
+            --primary-violet: #5b21b6;
+            --deep-indigo: #312e81;
+            --accent-teal: #0d9488;
+            --accent-emerald: #059669;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: var(--bg-canvas);
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+
+        /* شريط تمرير مخصص يتناغم مع هوية الدرس البنفسجية-الفيروزية */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #ede9fe;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #6d28d9;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0d9488;
+        }
+
+        /* تنسيق أزرار أوضاع المحاكاة والتبويبات */
+        .lab-mode-btn {
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .lab-mode-btn.active {
+            background: linear-gradient(to left, #4c1d95, #0f766e);
+            color: #ffffff;
+            border-color: #312e81;
+            box-shadow: 0 10px 22px -6px rgba(76, 29, 149, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .step-pill {
+            transition: all 0.2s ease;
+        }
+        .step-pill.active {
+            background-color: #4c1d95;
+            color: #ffffff;
+            border-color: #4c1d95;
+            box-shadow: 0 6px 14px -4px rgba(76, 29, 149, 0.4);
+        }
+
+        .module-tab-btn.active {
+            background-color: #0f766e;
+            color: #ffffff;
+            border-color: #0f766e;
+            box-shadow: 0 6px 14px -4px rgba(15, 118, 110, 0.35);
+        }
+
+        /* شريط التمرير المخصص للتحكم بالكثافة البكتيرية أو مراحل المحاكاة */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 10px;
+            border-radius: 999px;
+            background: #cbd5e1;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #6d28d9;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            margin-top: -6px;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- الشريط العلوي الثابت للتنقل وتتبع التقدم (Sticky Navigation & Progress Bar) -->
+    <nav aria-label="التنقل السريع في المنصة" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-purple-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14 gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="w-3 h-3 rounded-full bg-purple-700"></span>
+                    <span class="font-black text-xs sm:text-sm text-indigo-950">الخلايا والإشارات</span>
+                    <span class="hidden md:inline-block text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
+                        إعداد المعلم: محمد عمران
+                    </span>
+                </div>
+
+                <!-- روابط الأقسام -->
+                <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto py-1 text-xs font-extrabold">
+                    <a href="#sec-explanation" class="px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-purple-50 hover:text-purple-900 whitespace-nowrap transition">الشرح العلمي</a>
+                    <a href="#sec-simulation" class="px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-teal-50 hover:text-teal-900 whitespace-nowrap transition">المختبر والمحاكاة</a>
+                    <a href="#sec-diagnostic" class="px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-900 whitespace-nowrap transition">الاختبار التمهيدي</a>
+                    <a href="#sec-formative" class="px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-emerald-50 hover:text-emerald-900 whitespace-nowrap transition">الاختبارات المرحلية</a>
+                    <a href="#sec-final" class="px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-amber-50 hover:text-amber-950 whitespace-nowrap transition">الاختبار النهائي</a>
+                </div>
+
+                <!-- مؤشر التقدم الإجمالي في الاختبارات -->
+                <div class="hidden sm:flex items-center gap-2 shrink-0">
+                    <span class="text-[11px] font-bold text-slate-500">إنجاز التقويم:</span>
+                    <div class="w-24 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="global-progress-bar" class="h-full bg-gradient-to-l from-purple-600 to-teal-500 transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                    <span id="global-progress-text" class="text-xs font-black text-indigo-900">0%</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- الترويسة الرئيسية للمنصة (Hero Header) -->
+    <header class="bg-gradient-to-l from-indigo-950 via-purple-900 to-teal-900 text-white shadow-xl border-b-4 border-purple-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                <div class="space-y-2.5">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="bg-purple-300 text-indigo-950 text-xs font-black px-3 py-1 rounded-full shadow-sm">منصة تعليمية تفاعلية</span>
+                        <span class="bg-teal-400/20 border border-teal-300/40 text-teal-200 text-xs font-bold px-3 py-1 rounded-full">مجال التركيز الرئيس: البحث — بيولوجيا الخلية</span>
+                        <span class="inline-flex items-center gap-1.5 bg-amber-300/20 border border-amber-200/50 text-amber-200 text-xs sm:text-sm font-extrabold px-3.5 py-1 rounded-full shadow-sm">
+                            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                            <span>إعداد المعلم: محمد عمران</span>
+                        </span>
+                    </div>
+
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white leading-snug">
+                        منصة الخلايا والإشارات التفاعلية — إعداد المعلم: محمد عمران
+                    </h1>
+
+                    <p class="text-indigo-100/95 text-xs sm:text-sm lg:text-base max-w-4xl leading-relaxed">
+                        منصة متكاملة تستند إلى صفحات الكتاب المقرر حول <strong>«الخلايا والإشارات»</strong>، تجمع بين الشرح العلمي المنهجي المنظم، ومختبر المحاكاة التفاعلي الحي، والاختبارات التمهيدية والمرحلية والنهائية مع تصحيح فوري وتفسير علمي دقيق.
+                    </p>
+                </div>
+
+                <!-- بطاقة ملخص سريعة في الترويسة -->
+                <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 shrink-0 grid grid-cols-3 gap-3 text-center lg:w-80">
+                    <div class="bg-white/10 rounded-xl p-2.5">
+                        <div class="text-lg font-black text-amber-300">٣</div>
+                        <div class="text-[11px] font-bold text-indigo-100">أوضاع محاكاة</div>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-2.5">
+                        <div class="text-lg font-black text-teal-300">٤</div>
+                        <div class="text-[11px] font-bold text-indigo-100">خطوات اتصال</div>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-2.5">
+                        <div class="text-lg font-black text-purple-200">٣</div>
+                        <div class="text-[11px] font-bold text-indigo-100">مراحل تقويم</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي للمنصة -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- ===================================================================== -->
+        <!-- القسم ١: الشرح العلمي المنهجي الشامل (Explanation & Learning Section) -->
+        <!-- ===================================================================== -->
+        <section id="sec-explanation" aria-label="الشرح العلمي المنهجي" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-purple-200 pb-3">
+                <div>
+                    <span class="bg-purple-100 text-purple-900 text-xs font-black px-3 py-1 rounded-full">المحتوى العلمي والشرح المفصل</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-indigo-950 mt-1.5">
+                        الخلايا والإشارات: كيف تتواصل الخلايا وتستجيب وتكيّف سلوكها؟
+                    </h2>
+                </div>
+                <span class="text-xs font-extrabold text-purple-800 bg-purple-50 px-3 py-1.5 rounded-xl border border-purple-200 self-start sm:self-center">
+                    إعداد المعلم: محمد عمران
+                </span>
+            </div>
+
+            <!-- ١.١ الأهداف التعليمية للنشاط (٦ أهداف) -->
+            <div class="bg-gradient-to-l from-purple-50 via-indigo-50/70 to-white rounded-3xl p-6 border-2 border-purple-200/90 shadow-sm">
+                <h3 class="text-lg sm:text-xl font-black text-purple-950 mb-4 flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-purple-700 text-white text-xs font-black flex items-center justify-center">🎯</span>
+                    <span>الأهداف التعليمية للنشاط</span>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs sm:text-sm text-slate-800 font-semibold">
+                    <div class="bg-white p-3.5 rounded-2xl border border-purple-100 shadow-2xs flex items-start gap-2.5">
+                        <span class="text-purple-700 font-black">١.</span>
+                        <span>تستخدم نموذج بسيط من أنظمة الاتصالات.</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-purple-100 shadow-2xs flex items-start gap-2.5">
+                        <span class="text-purple-700 font-black">٢.</span>
+                        <span>تحلل المعلومات المعقدة وغير المألوفة وتبحث عن أنماط.</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-purple-100 shadow-2xs flex items-start gap-2.5">
+                        <span class="text-purple-700 font-black">٣.</span>
+                        <span>تستكشف بعض التطورات التي حدثت مؤخراً في الفهم العلمي لبيولوجية الخلية.</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-purple-100 shadow-2xs flex items-start gap-2.5">
+                        <span class="text-purple-700 font-black">٤.</span>
+                        <span>تتعرف النمط الأساسي للاتصالات الخلوية في العمليات الفسيولوجية المختلفة.</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-purple-100 shadow-2xs flex items-start gap-2.5">
+                        <span class="text-purple-700 font-black">٥.</span>
+                        <span>تبحث في بعض الأمراض ذات الصلة بالقصور في وظائف غشاء الخلية، وتُثمّن إمكانيات العلاجات الجديدة التي تسفر عنها بحوث بيولوجية الخلية.</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-purple-100 shadow-2xs flex items-start gap-2.5">
+                        <span class="text-purple-700 font-black">٦.</span>
+                        <span>تناقش استخدام التجارب على الحيوانات في البحوث الطبية.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ١.٢ تمايز السلوك رغم تشابه الجينات، وغشاء الدهون المفسفرة، والمكونات الأربعة لأنظمة الاتصالات -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="text-lg sm:text-xl font-black text-indigo-950 flex items-center gap-2">
+                        <span class="w-2.5 h-6 bg-purple-700 rounded-full"></span>
+                        <span>لماذا تختلف سلوكيات الخلايا رغم امتلاكها الجينات نفسها؟ ودور الغشاء الخلوي</span>
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        رغم أن جميع خلايا الجسم لديها الجينات نفسها، إلا أنها لا تتماثل في تركيبها ولا في طريقة عملها. كما أن أي نوع من الخلايا لا يتصرّف بالطريقة نفسها في كل وقت؛ فعلى سبيل المثال تتصرف خلايا جلدك بشكل مختلف بعد أن تتعرض لإصابة أو جرح من أجل التئام الجرح. والسبب أن الخلايا لا تستخدم كل ما لديها من الجينات في جميع الأوقات، والكثير من العمليات التي تقوم بها الخلية يمكن أن تتوقف وتعمل مرة أخرى مما <strong>يُمكّن الخلية من تكييف سلوكها مع التغيرات من حولها</strong>.
+                    </p>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        يُعد <strong>غشاء الخلية (غشاء دهون مُفسفرة)</strong> المفتاح لهذه القدرة في الخلية لتغيير سلوكها، كما أنه ينسّق نشاطها مع الخلايا الأخرى وأجزاء أخرى من الجسم وحتى مع العالم الخارجي. وفي التواصل الخلوي تكون الإشارات عبارة عن جزيئات كيميائية (<strong>«الإشارات الأولى أو الأساسية»</strong>) من خلايا أخرى قريبة أو من أجزاء الجسم أو من العالم الخارجي، وتكون موجودة في السوائل التي تحيط بالخلية وتتلامس مع غشاء الخلية، وتتعرف عليها الخلية عن طريق <strong>بروتينات مستقبلة</strong> موجودة في غشاء الخلية (مثل <strong>امتداد الغشاء السطحي كمُستقبِل</strong>).
+                    </p>
+                </div>
+
+                <div class="lg:col-span-5 bg-gradient-to-br from-indigo-950 to-purple-900 text-white rounded-3xl p-6 border border-indigo-800 shadow-md space-y-3.5">
+                    <h3 class="text-lg font-black text-amber-300 flex items-center gap-2">
+                        <span>📡</span>
+                        <span>المكونات الأربعة الأساسية لأي نظام اتصالات</span>
+                    </h3>
+                    <p class="text-xs text-indigo-100 leading-relaxed">
+                        يتضمن أي نظام اتصالات — سواء في التقنية أو داخل الخلية — المكونات الأساسية نفسها:
+                    </p>
+                    <ol class="space-y-2.5 text-xs sm:text-sm">
+                        <li class="bg-white/10 p-3 rounded-2xl border border-white/15">
+                            <strong class="text-amber-300">١. إشارة من مصدر:</strong> مثل إرسال رسالة أو إطلاق جزيء إشارة أولية من خلية أو مصدر خارجي.
+                        </li>
+                        <li class="bg-white/10 p-3 rounded-2xl border border-white/15">
+                            <strong class="text-amber-300">٢. وسيلة لنقل الإشارة من المصدر إلى الوجهة:</strong> انتقال الرسالة عبر الوسط أو السوائل المحيطة ومسارات النقل.
+                        </li>
+                        <li class="bg-white/10 p-3 rounded-2xl border border-white/15">
+                            <strong class="text-amber-300">٣. مُستقبِل للإشارة في وجهتها (التي تصل إليها):</strong> بروتين مُستقبِل متخصص يتناسب مع الإشارة.
+                        </li>
+                        <li class="bg-white/10 p-3 rounded-2xl border border-white/15">
+                            <strong class="text-amber-300">٤. طريقة لقراءة الإشارة:</strong> فهم مضمونها عبر الرسول الثاني وتعاقب الإشارات والتصرف بناءً عليها (استجابة خلوية أو تغير في التعبير الجيني).
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- ١.٣ آلية القفل والمفتاح، الرسول الثاني، نقل الإشارات، والاستجابة الخلوية والتعبير الجيني -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <h3 class="text-lg sm:text-xl font-black text-indigo-950 flex items-center gap-2">
+                    <span class="w-2.5 h-6 bg-teal-600 rounded-full"></span>
+                    <span>تخصصية الترابط (القفل والمفتاح)، الرسول الثاني، ونقل الإشارات داخل الخلية</span>
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    الترابط بين <strong>المُستقبِل</strong> والإشارة الكيميائية محدد للغاية، فهناك تناسب بين كل مُستقبِل والإشارة الخاصة به <strong>مثل القفل والمفتاح</strong> وبنفس الطريقة التي من خلالها يتناسب <strong>الإنزيم والركيزة</strong> معاً. وبمجرد الارتباط (<strong>١. ترابط المستقبل مع الإشارة الأولية / التركيب المعقد</strong>)، يتسبب المُستقبِل في إصدار إشارة كيميائية أخرى تُسمى <strong>«الإشارة الثانية» أو «الرسول الثاني»</strong> من السطح الداخلي للغشاء إلى <strong>السيتوسول / العصارة الخلوية</strong> (<strong>٢. إشارة منتقلة عبر الرسول الثاني</strong>).
+                </p>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    تُحدث هذه المادة تغييراً في سلوك الخلية من خلال <strong>تحفيز أو إعاقة عملية التمثيل الغذائي أو الأيض</strong>. وغالباً هناك <strong>«تعاقب»</strong> — سلسلة من الإشارات التي تربط بروتين الغشاء بعملية التمثيل الغذائي أو الأيض — وتُسمى هذه العملية <strong>«نقل الإشارات»</strong>، مما يؤدي إلى <strong>٣. الإستجابات الخلوية</strong> وقد يصل أثر الإشارة إلى داخل <strong>النواة</strong> ليُحدث <strong>٤. تغير في التعبير الجيني</strong>.
+                </p>
+            </div>
+
+            <!-- ١.٤ جدول المقارنة التناظرية: إرسال رسالة / بريد إلكتروني مقابل انتقال الإشارة الخلوية -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 class="text-lg sm:text-xl font-black text-indigo-950 flex items-center gap-2">
+                        <span class="w-2.5 h-6 bg-indigo-600 rounded-full"></span>
+                        <span>مقارنة نظام الاتصال البشري (إرسال رسالة / بريد إلكتروني) بنقل الإشارة الخلوية</span>
+                    </h3>
+                    <span class="text-xs font-bold text-indigo-800 bg-indigo-50 px-3 py-1 rounded-lg border border-indigo-200">الخطوات ١ إلى ٤</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-gradient-to-l from-indigo-900 to-purple-900 text-white">
+                                <th class="p-3.5 rounded-tr-2xl border border-indigo-800">نوع الرسالة / السيناريو</th>
+                                <th class="p-3.5 border border-indigo-800">الخطوة ١: الإشارة من المصدر</th>
+                                <th class="p-3.5 border border-indigo-800">الخطوة ٢: انتقال الإشارة</th>
+                                <th class="p-3.5 border border-indigo-800">الخطوة ٣: مُستقبِل الإشارة</th>
+                                <th class="p-3.5 rounded-tl-2xl border border-indigo-800">الخطوة ٤: قراءة الإشارة والتصرف</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr class="bg-white hover:bg-purple-50/40">
+                                <td class="p-3.5 font-extrabold text-indigo-950">إرسال بريد إلكتروني لترتيب اجتماع</td>
+                                <td class="p-3.5 text-slate-700">كتابة نص الدعوة والموعد من جهاز المرسل.</td>
+                                <td class="p-3.5 text-slate-700">إرسال الحزم الرقمية عبر الشبكة والخوادم إلى صندوق الوارد.</td>
+                                <td class="p-3.5 text-slate-700">حساب البريد الإلكتروني والتطبيق المُستقبِل لدى الصديق.</td>
+                                <td class="p-3.5 text-slate-700">قراءة الصديق للرسالة وفهم الموعد وتأكيد الحضور.</td>
+                            </tr>
+                            <tr class="bg-purple-50/30 hover:bg-purple-50/60">
+                                <td class="p-3.5 font-extrabold text-teal-900">انتقال الإشارة الخلوية (الخلية)</td>
+                                <td class="p-3.5 text-slate-700">إطلاق الإشارة الأولية (التركيب المعقد) في السوائل المحيطة.</td>
+                                <td class="p-3.5 text-slate-700">تلامس الإشارة مع الغشاء وإصدار الرسول الثاني وتعاقب الإشارات في السيتوسول.</td>
+                                <td class="p-3.5 text-slate-700">البروتين المُستقبِل المتخصص في غشاء الخلية (قفل ومفتاح).</td>
+                                <td class="p-3.5 text-slate-700">تحفيز أو إعاقة التمثيل الغذائي / الأيض أو تغير في التعبير الجيني في النواة.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ١.٥ أمثلة فسيولوجية، تواصل البكتيريا (استشعار النِّصاب)، والأمراض والهيكل الخلوي والبحوث -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- الأمثلة الفسيولوجية -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3">
+                    <h3 class="text-base sm:text-lg font-black text-indigo-950 flex items-center gap-2">
+                        <span>🧠</span>
+                        <span>أمثلة على الاتصالات بين الخلايا</span>
+                    </h3>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <strong>الخلايا العصبية والعضلية:</strong> تتواصل الخلايا العصبية مع الخلايا العضلية لتنسيق الحركة (مثل تحفيزها للانقباض).
+                        </li>
+                        <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <strong>خلايا الجلد:</strong> تعرف متى تتوقف عن الانقسام أو تغيّر استجابتها عند الجروح.
+                        </li>
+                        <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <strong>خلية من جنين بشري:</strong> «تعرف» ما إذا كانت تنمو لتصبح خلية دماغ أو خلية كبدية.
+                        </li>
+                        <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <strong>خلية الدم البيضاء:</strong> تعرف الخلايا التي يجب أن تهاجمها وتدمرها عند العدوى.
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- تواصل البكتيريا: استشعار النصاب -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3">
+                    <h3 class="text-base sm:text-lg font-black text-teal-900 flex items-center gap-2">
+                        <span>🦠</span>
+                        <span>تواصل البكتيريا واستشعار النِّصاب</span>
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        تتواصل البكتيريا باستخدام جزيئات يتم إطلاقها كإشارات في البيئة المحيطة وتكشف عن تركيزها لتعرف أعدادها؛ سُمّيت هذه العملية <strong>«استشعار الأمان عن بعد» / «استشعار النِّصاب»</strong>.
+                    </p>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        تستخدم البكتيريا المختلفة جزيئات إشارة مختلفة بحيث <strong>لا تتحدث جميع الأنواع «بلغة واحدة»</strong>، بل يحدد كل نوع معلومات أفراد نوعه نفسه. وتساعد دراسة نظم استشعار الأمان عن بعد في البكتيريا البحرية والممرضة في ابتكار علاجات تعطل التواصل دون قتلها فتقل مقاومة المضادات الحيوية، وتطبيقات بيئية متعددة.
+                    </p>
+                </div>
+
+                <!-- الأمراض والأغشية والهيكل الخلوي -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3">
+                    <h3 class="text-base sm:text-lg font-black text-rose-900 flex items-center gap-2">
+                        <span>🩺</span>
+                        <span>الأمراض والأغشية والهيكل الخلوي</span>
+                    </h3>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <li class="p-2.5 rounded-xl bg-rose-50/50 border border-rose-100">
+                            <strong>بروتينات النقل:</strong> خللها يسبب أمراضاً مثل <strong>الكوليرا</strong> و<strong>التليف الكيسي (الأكياس الليفية)</strong>.
+                        </li>
+                        <li class="p-2.5 rounded-xl bg-rose-50/50 border border-rose-100">
+                            <strong>إشارات الخلية وموت الخلايا المُبرمج:</strong> التغيرات ترتبط بـ <strong>سرطان الجلد</strong> واختلال <strong>موت الخلايا المُبرمج («انتحار الخلايا» / «إشارات الموت»)</strong>.
+                        </li>
+                        <li class="p-2.5 rounded-xl bg-rose-50/50 border border-rose-100">
+                            <strong>الهيكل الخلوي:</strong> شبكة مجهرية من الخيوط تربط البروتين بالغشاء وتعطي الخلية شكلها وتدعم نقل الإشارات؛ خللها يرتبط بـ <strong>الضمور العضلي (DMD)</strong> و<strong>الزهايمر</strong> و<strong>مرض باركنسون (الرعاش)</strong>.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- القسم ٢: المختبر والمحاكاة التفاعلية (Interactive Simulation Lab)  -->
+        <!-- ===================================================================== -->
+        <section id="sec-simulation" aria-label="المختبر والمحاكاة التفاعلية" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-teal-200 pb-3">
+                <div>
+                    <span class="bg-teal-100 text-teal-900 text-xs font-black px-3 py-1 rounded-full">مختبر بيولوجيا الخلية التفاعلي</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-indigo-950 mt-1.5">
+                        محاكاة نقل الإشارات، واستشعار النِّصاب البكتيري، وأمراض الأغشية
+                    </h2>
+                </div>
+                <span class="text-xs font-extrabold text-teal-900 bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200 self-start sm:self-center">
+                    إعداد المعلم: محمد عمران
+                </span>
+            </div>
+
+            <!-- أزرار اختيار أوضاع المحاكاة الثلاثة -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                <button type="button" data-labmode="signaling" class="lab-mode-btn active p-4 rounded-2xl border-2 border-purple-200 bg-white text-right">
+                    <div class="font-black text-sm sm:text-base">الوضع أ: نقل الإشارة والقفل والمفتاح</div>
+                    <div class="text-xs opacity-90 mt-1">اختبار توافق الإشارة الأولية، الرسول الثاني، الاستجابات الخلوية، والتعبير الجيني في النواة.</div>
+                </button>
+
+                <button type="button" data-labmode="quorum" class="lab-mode-btn p-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-800 text-right">
+                    <div class="font-black text-sm sm:text-base">الوضع ب: تواصل البكتيريا واستشعار النِّصاب</div>
+                    <div class="text-xs text-slate-600 mt-1">التحكم في كثافة البكتيريا وتجاوز حد النِّصاب، واختبار اختلاف اللغات الكيميائية والمثبطات.</div>
+                </button>
+
+                <button type="button" data-labmode="disorders" class="lab-mode-btn p-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-800 text-right">
+                    <div class="font-black text-sm sm:text-base">الوضع ج: أمراض الأغشية والهيكل الخلوي</div>
+                    <div class="text-xs text-slate-600 mt-1">استعراض أثر خلل النقل والإشارات وموت الخلايا المبرمج والهيكل الخلوي (DMD، الزهايمر، باركنسون).</div>
+                </button>
+            </div>
+
+            <!-- حاوية المحاكاة الرئيسية -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- العمود الأيمن (٧ أعمدة): لوحة العرض الحي (Canvas) وأدوات التحكم -->
+                <div class="lg:col-span-7 flex flex-col gap-4">
+                    <div class="bg-white rounded-3xl shadow-lg border-4 border-purple-500/70 overflow-hidden select-none">
+                        <div class="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-teal-400 animate-ping"></span>
+                                <span id="sim-live-status" class="font-bold">الوضع أ نشط: جرّب إرسال إشارة مطابقة أو غير مطابقة أو تنقل بين الخطوات ١–٤.</span>
+                            </div>
+                            <span id="sim-mode-badge" class="bg-purple-500/30 border border-purple-300/40 text-purple-200 px-2.5 py-0.5 rounded-lg text-xs font-extrabold">نقل الإشارة</span>
+                        </div>
+
+                        <div class="w-full h-[380px] sm:h-[430px] bg-gradient-to-b from-slate-50 via-white to-purple-50/40">
+                            <canvas id="main-lab-canvas" class="w-full h-full block"></canvas>
+                        </div>
+
+                        <!-- شريط تحكم تفاعلي يتغير حسب الوضع المختار -->
+                        <div id="sim-controls-bar" class="bg-slate-50 border-t border-slate-200 p-4 space-y-3">
+                            <!-- يتم تحديث محتواه ديناميكياً وفق الوضع أ أو ب أو ج -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- العمود الأيسر (٥ أعمدة): بطاقة التفسير العلمي التفاعلي للمحاكاة -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-black text-indigo-950 flex items-center gap-2">
+                            <span>🔬</span>
+                            <span id="sim-inspector-title">شرح مسار نقل الإشارة الخلوية</span>
+                        </h3>
+                        <span class="text-xs font-extrabold bg-indigo-50 text-indigo-800 px-2.5 py-1 rounded-lg border border-indigo-200">تفاعلي</span>
+                    </div>
+
+                    <p id="sim-inspector-body" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        يرتبط الجزيء السداسي (الإشارة الأولية / التركيب المعقد) بالمُستقبِل المتخصص في غشاء الدهون المفسفرة وفق آلية القفل والمفتاح، فيُصدر السطح الداخلي للمستقبل «الرسول الثاني» في السيتوسول لتبدأ سلسلة نقل الإشارات المؤدية إلى الاستجابات الخلوية أو التغير في التعبير الجيني في النواة.
+                    </p>
+
+                    <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 text-xs text-purple-950 leading-relaxed">
+                        <strong>💡 ملاحظة معلم الأحياء (محمد عمران):</strong> قارن بين ارتباط الجزيء السداسي المطابق ورفض الجزيء الدائري غير المطابق، ثم انتقل إلى <strong>الوضع ب</strong> لترى كيف تتراكم جزيئات البكتيريا حتى تتجاوز حد النِّصاب.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- القسم ٣: الاختبار التمهيدي (Diagnostic / Pre-Test)                    -->
+        <!-- ===================================================================== -->
+        <section id="sec-diagnostic" aria-label="الاختبار التمهيدي" class="bg-white rounded-3xl shadow-md border border-indigo-200 overflow-hidden">
+            <div class="bg-gradient-to-l from-indigo-950 via-indigo-900 to-purple-900 text-white px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="bg-indigo-300 text-indigo-950 text-xs font-black px-2.5 py-0.5 rounded-full">المرحلة ١ من التقويم — تشخيصي</span>
+                        <span class="text-amber-200 text-xs font-bold">إعداد المعلم: محمد عمران</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black mt-1">الاختبار التمهيدي: تهيئة المفاهيم الأساسية</h2>
+                    <p class="text-indigo-100/90 text-xs sm:text-sm mt-0.5">يختبر استعدادك الأولي حول أنظمة الاتصالات، ودور غشاء الخلية، وتمايز سلوك الخلايا رغم تشابه الجينات.</p>
+                </div>
+
+                <div class="flex items-center gap-3 self-start sm:self-center">
+                    <div class="bg-white/10 border border-white/20 px-4 py-2 rounded-2xl text-center">
+                        <span class="block text-[11px] text-indigo-200 font-bold">النتيجة</span>
+                        <span id="diag-score-text" class="text-lg font-black text-amber-300">0 / 4</span>
+                    </div>
+                    <button type="button" id="btn-retry-diag" class="bg-white/15 hover:bg-white/25 text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition active:scale-95">
+                        إعادة المحاولة
+                    </button>
+                </div>
+            </div>
+
+            <div id="diag-questions-grid" class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5 bg-indigo-50/30"></div>
+            <div id="diag-summary-banner" class="hidden mx-6 mb-6 p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-300 text-xs sm:text-sm font-bold text-indigo-950"></div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- القسم ٤: الاختبارات المرحلية (Formative Quizzes by Module)          -->
+        <!-- ===================================================================== -->
+        <section id="sec-formative" aria-label="الاختبارات المرحلية" class="bg-white rounded-3xl shadow-md border border-teal-200 overflow-hidden">
+            <div class="bg-gradient-to-l from-teal-950 via-teal-900 to-emerald-900 text-white px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="bg-teal-300 text-teal-950 text-xs font-black px-2.5 py-0.5 rounded-full">المرحلة ٢ من التقويم — مرحلي</span>
+                        <span class="text-amber-200 text-xs font-bold">إعداد المعلم: محمد عمران</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black mt-1">الاختبارات المرحلية: تقويم مستمر حسب الوحدات</h2>
+                    <p class="text-teal-100/90 text-xs sm:text-sm mt-0.5">اختر الوحدة المرحلية لقياس فهمك خطوةً بخطوة مع تصحيح فوري وتفسير علمي لكل سؤال.</p>
+                </div>
+
+                <div class="flex items-center gap-3 self-start sm:self-center">
+                    <div class="bg-white/10 border border-white/20 px-4 py-2 rounded-2xl text-center">
+                        <span class="block text-[11px] text-teal-200 font-bold">مجموع المرحلية</span>
+                        <span id="form-total-score-text" class="text-lg font-black text-amber-300">0 / 9</span>
+                    </div>
+                    <button type="button" id="btn-retry-form" class="bg-white/15 hover:bg-white/25 text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition active:scale-95">
+                        إعادة المحاولة
+                    </button>
+                </div>
+            </div>
+
+            <!-- أزرار تبويب الوحدات المرحلية الثلاث -->
+            <div class="px-6 pt-5 flex flex-wrap items-center gap-2.5 border-b border-slate-200 pb-4 bg-slate-50/60">
+                <button type="button" data-formmod="mod1" class="module-tab-btn active px-4 py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-800 text-xs sm:text-sm font-extrabold transition">
+                    ١. أساسيات الاتصال ونقل الإشارة (٣ أسئلة)
+                </button>
+                <button type="button" data-formmod="mod2" class="module-tab-btn px-4 py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-800 text-xs sm:text-sm font-extrabold transition">
+                    ٢. أمثلة التواصل واستشعار النِّصاب (٣ أسئلة)
+                </button>
+                <button type="button" data-formmod="mod3" class="module-tab-btn px-4 py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-800 text-xs sm:text-sm font-extrabold transition">
+                    ٣. أمراض الأغشية والهيكل الخلوي والبحوث (٣ أسئلة)
+                </button>
+            </div>
+
+            <div id="form-questions-grid" class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 bg-teal-50/20"></div>
+            <div id="form-summary-banner" class="hidden mx-6 mb-6 p-4 rounded-2xl bg-teal-50 border-2 border-teal-300 text-xs sm:text-sm font-bold text-teal-950"></div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- القسم ٥: الاختبار النهائي الشامل (Comprehensive Final Exam)         -->
+        <!-- ===================================================================== -->
+        <section id="sec-final" aria-label="الاختبار النهائي الشامل" class="bg-white rounded-3xl shadow-lg border-2 border-purple-300 overflow-hidden">
+            <div class="bg-gradient-to-l from-slate-950 via-purple-950 to-indigo-950 text-white px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="bg-amber-400 text-slate-950 text-xs font-black px-2.5 py-0.5 rounded-full">المرحلة ٣ من التقويم — ختامي شامل</span>
+                        <span class="text-purple-200 text-xs font-bold">إعداد المعلم: محمد عمران</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black mt-1">الاختبار النهائي الشامل: تحليل وتطبيق وتقييم</h2>
+                    <p class="text-purple-100/90 text-xs sm:text-sm mt-0.5">اختبار شامل يغطي جميع محاور الدرس من أنظمة الاتصالات ونقل الإشارات إلى استشعار النِّصاب وأمراض الأغشية والهيكل الخلوي.</p>
+                </div>
+
+                <div class="flex items-center gap-3 self-start sm:self-center">
+                    <div class="bg-white/10 border border-white/20 px-4 py-2 rounded-2xl text-center">
+                        <span class="block text-[11px] text-purple-200 font-bold">الدرجة النهائية</span>
+                        <span id="final-score-text" class="text-lg font-black text-amber-300">0 / 6</span>
+                    </div>
+                    <button type="button" id="btn-retry-final" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-2.5 px-4 rounded-xl text-xs sm:text-sm transition active:scale-95">
+                        إعادة الاختبار
+                    </button>
+                </div>
+            </div>
+
+            <div id="final-questions-grid" class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5 bg-purple-50/25"></div>
+
+            <!-- بطاقة الإتمام والتقدير النهائي -->
+            <div id="final-certificate-banner" class="hidden mx-6 mb-6 p-5 rounded-2xl bg-gradient-to-l from-purple-50 via-indigo-50 to-teal-50 border-2 border-purple-400 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div id="cert-badge" class="w-14 h-14 rounded-2xl bg-purple-700 text-white font-black text-2xl flex items-center justify-center shadow-md shrink-0">★</div>
+                    <div>
+                        <div class="text-xs font-extrabold text-purple-800">شهادة إتمام وإتقان — إعداد المعلم: محمد عمران</div>
+                        <h3 id="cert-title" class="font-black text-slate-900 text-base sm:text-lg mt-0.5"></h3>
+                        <p id="cert-desc" class="text-xs sm:text-sm text-slate-700 mt-0.5"></p>
+                    </div>
+                </div>
+                <button type="button" id="btn-retake-final-bottom" class="bg-purple-700 hover:bg-purple-800 text-white font-bold py-2.5 px-5 rounded-xl text-sm shadow transition active:scale-95 whitespace-nowrap">
+                    إعادة الاختبار النهائي
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- التذييل العام للمنصة (Footer) -->
+    <footer class="bg-white border-t border-purple-200 py-6 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-600">
+            <span>منصة الخلايا والإشارات التفاعلية — شرح ومحاكاة واختبارات تمهيدية ومرحلية ونهائية</span>
+            <span class="font-extrabold text-indigo-950 bg-purple-50 px-4 py-1.5 rounded-full border border-purple-200">
+                إعداد المعلم: محمد عمران
+            </span>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // =========================================================================
+            // ١. محرك المختبر والمحاكاة التفاعلي (HTML5 Canvas) — ٣ أوضاع
+            // =========================================================================
+            const labCanvas = document.getElementById('main-lab-canvas');
+            const lctx = labCanvas.getContext('2d');
+            let lw = 0;
+            let lh = 0;
+
+            function resizeLabCanvas() {
+                const rect = labCanvas.parentElement.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                lw = rect.width;
+                lh = rect.height;
+                labCanvas.width = lw * dpr;
+                labCanvas.height = lh * dpr;
+                lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            window.addEventListener('resize', resizeLabCanvas);
+            resizeLabCanvas();
+
+            let activeLabMode = 'signaling'; // 'signaling' | 'quorum' | 'disorders'
+            let signalingStep = 1; // 1..4
+            let signalMatched = true; // true = إشارة سداسية مطابقة، false = إشارة دائرية غير مطابقة
+            let bacteriaDensity = 6; // 1..20
+            let quorumDifferentLang = false;
+            let quorumInhibitorDrug = false;
+            let selectedDisorderIndex = 0; // 0..3
+            let simTick = 0;
+
+            const disorderCases = [
+                {
+                    code: 'بروتينات النقل',
+                    title: 'الكوليرا والتليف الكيسي (الأكياس الليفية)',
+                    summary: 'يؤدي العطل أو الخلل في البروتينات المشاركة في نقل المواد داخل أو خارج الخلية (سواء بسبب سموم بكتيرية كما في الكوليرا أو تغير جيني كما في التليف الكيسي) إلى اضطراب الاتزان داخل الخلية والأنسجة.',
+                    therapyNote: 'فهم آلية عمل هذه البروتينات يوجّه تطوير علاجات تستهدف تصحيح مسار النقل أو تعويض أثره.'
+                },
+                {
+                    code: 'إشارات الخلية وموت الخلايا المُبرمج',
+                    title: 'سرطان الجلد واختلال موت الخلايا المُبرمج («انتحار الخلايا»)',
+                    summary: 'ترتبط بعض الأمراض بالتغيرات في بروتينات إشارات الخلية؛ ففي سرطان الجلد مثلاً تفشل الآليات المنظمة لانقسام الخلايا فتتشكل كتلة غير منظمة، كما قد يرتبط السرطان بخلل في «موت الخلايا المُبرمج» (الاستجابة لـ «إشارات الموت» الخارجية لتدمير الخلية المنظمة ذاتياً).',
+                    therapyNote: 'استعادة مسارات الإشارات وموت الخلايا المبرمج تمثل محوراً رئيسياً في أبحاث الأورام.'
+                },
+                {
+                    code: 'الهيكل الخلوي (DMD)',
+                    title: 'الضمور العضلي (DMD) وخلل ترسيخ الهيكل الخلوي بالغشاء',
+                    summary: 'الهيكل الخلوي شبكة مجهرية من الخيوط تربط البروتين بغشاء الخلية وتعطيها شكلها وتدعم نقل الإشارات. في مرض الضمور العضلي (DMD) يُنتج بروتين خاطئ يمنع ترسيخ الهيكل الخلوي بالغشاء فيفقد الدعم الهيكلي ويصبح الغشاء مُنفذاً جداً.',
+                    therapyNote: 'فهم كيفية تعطل هذا الارتباط يفتح الباب أمام استراتيجيات علاجية لحماية الألياف العضلية.'
+                },
+                {
+                    code: 'الهيكل الخلوي والأمراض العصبية',
+                    title: 'الزهايمر ومرض باركنسون (الرعاش)',
+                    summary: 'أظهرت الأبحاث الحديثة أن مرض الزهايمر ومرض باركنسون (الرعاش) يرتبطان بعيب في الهيكل الخلوي وتفاعله مع غشاء الخلية، مما يؤثر في كفاءة الإشارات الخلوية.',
+                    therapyNote: 'دراسة تفاعل الهيكل الخلوي مع الغشاء تتيح اكتشاف طرائق جديدة للوقاية والعلاج.'
+                }
+            ];
+
+            // جسيمات البكتيريا والإشارات في وضع استشعار النصاب
+            const simBacteria = Array.from({ length: 20 }, (_, i) => ({
+                x: 80 + (i * 73) % 420,
+                y: 70 + (i * 59) % 240,
+                vx: ((i % 2 === 0 ? 1 : -1) * (0.4 + (i % 4) * 0.15)),
+                vy: ((i % 3 === 0 ? 1 : -1) * (0.35 + (i % 3) * 0.15)),
+                angle: i * 0.6
+            }));
+
+            function renderControlsForMode() {
+                const bar = document.getElementById('sim-controls-bar');
+                const inspectorTitle = document.getElementById('sim-inspector-title');
+                const inspectorBody = document.getElementById('sim-inspector-body');
+                const modeBadge = document.getElementById('sim-mode-badge');
+                const liveStatus = document.getElementById('sim-live-status');
+
+                if (activeLabMode === 'signaling') {
+                    modeBadge.textContent = 'الوضع أ: نقل الإشارة';
+                    liveStatus.textContent = signalMatched
+                        ? `الخطوة ${signalingStep} من ٤: إشارة أولية مطابقة تُفعّل مسار نقل الإشارة داخل الخلية.`
+                        : 'تنبيه القفل والمفتاح: جزيء غير مطابق لا يرتبط بالمستقبل ولا يبدأ نقل الإشارة.';
+
+                    bar.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" data-sstep="1" class="step-pill ${signalingStep === 1 ? 'active' : 'bg-white text-slate-800'} px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-extrabold">١. ارتباط الإشارة</button>
+                                <button type="button" data-sstep="2" class="step-pill ${signalingStep === 2 ? 'active' : 'bg-white text-slate-800'} px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-extrabold">٢. الرسول الثاني</button>
+                                <button type="button" data-sstep="3" class="step-pill ${signalingStep === 3 ? 'active' : 'bg-white text-slate-800'} px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-extrabold">٣. استجابات خلوية</button>
+                                <button type="button" data-sstep="4" class="step-pill ${signalingStep === 4 ? 'active' : 'bg-white text-slate-800'} px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-extrabold">٤. تعبير جيني</button>
+                            </div>
+                            <button type="button" id="btn-toggle-lock-key" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold ${signalMatched ? 'bg-amber-100 text-amber-950 border border-amber-300' : 'bg-rose-100 text-rose-900 border border-rose-300'}">
+                                ${signalMatched ? '🔑 إشارة مطابقة (تبديل لغير مطابقة)' : '🚫 غير مطابقة (إعادة المطابقة)'}
+                            </button>
+                        </div>
+                    `;
+
+                    inspectorTitle.textContent = 'شرح مسار نقل الإشارة الخلوية (الخطوات ١–٤)';
+                    inspectorBody.innerHTML = `
+                        <strong>آلية القفل والمفتاح:</strong> يتناسب المُستقبِل مع الإشارة الأولية الخاصة به بدقة (مثل الإنزيم والركيزة). عند الارتباط (١) يصدر السطح الداخلي للمستقبل <strong>الرسول الثاني</strong> في السيتوسول (٢) عبر سلسلة تعاقب تُعرف بـ <strong>نقل الإشارات</strong> لتُحدث <strong>الاستجابات الخلوية</strong> وتنظيم الأيض (٣) أو <strong>تغير في التعبير الجيني</strong> داخل النواة (٤).
+                    `;
+
+                    bar.querySelectorAll('.step-pill').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            signalingStep = parseInt(btn.getAttribute('data-sstep'), 10);
+                            signalMatched = true;
+                            renderControlsForMode();
+                        });
+                    });
+
+                    document.getElementById('btn-toggle-lock-key').addEventListener('click', () => {
+                        signalMatched = !signalMatched;
+                        renderControlsForMode();
+                    });
+                } else if (activeLabMode === 'quorum') {
+                    modeBadge.textContent = 'الوضع ب: استشعار النِّصاب';
+                    const pct = Math.min(100, Math.round((bacteriaDensity / 20) * 100));
+                    const quorumMet = pct >= 70 && !quorumInhibitorDrug;
+                    liveStatus.textContent = quorumInhibitorDrug
+                        ? 'المثبط الدوائي يعطّل إشارات التواصل البكتيري دون قتل البكتيريا.'
+                        : (quorumMet
+                            ? `تم تجاوز حد النِّصاب (${pct}%): استجابة جماعية منسقة للبكتيريا!`
+                            : `تركيز الإشارات (${pct}%): دون حد النِّصاب (٧٠٪).`);
+
+                    bar.innerHTML = `
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between text-xs font-extrabold text-slate-800">
+                                <span>كثافة خلايا البكتيريا: <strong class="text-purple-800">${bacteriaDensity}</strong> خلية (تركيز الإشارة: <strong class="text-teal-800">${pct}%</strong>)</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded ${quorumMet ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">${quorumMet ? 'بلغ حد النِّصاب ✓' : 'دون حد النِّصاب'}</span>
+                            </div>
+                            <input type="range" id="quorum-density-slider" min="1" max="20" value="${bacteriaDensity}" class="w-full cursor-pointer">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" id="btn-q-diff-lang" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border ${quorumDifferentLang ? 'bg-purple-700 text-white border-purple-800' : 'bg-white text-slate-800 border-slate-300'}">
+                                    ${quorumDifferentLang ? 'إزالة نوع بكتيري آخر (لغة مختلفة)' : 'إضافة نوع بكتيري آخر (لغة مختلفة)'}
+                                </button>
+                                <button type="button" id="btn-q-inhibitor" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border ${quorumInhibitorDrug ? 'bg-rose-600 text-white border-rose-700' : 'bg-white text-slate-800 border-slate-300'}">
+                                    ${quorumInhibitorDrug ? 'إزالة دواء تعطيل الإشارات' : 'اختبار دواء يعطّل الإشارات'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+
+                    inspectorTitle.textContent = 'استشعار الأمان عن بعد (حد النِّصاب) واللغات الكيميائية';
+                    inspectorBody.innerHTML = `
+                        تُطلق البكتيريا جزيئات إشارة في البيئة المحيطة وتقيس تركيزها لتعرف أعدادها (<strong>استشعار الأمان عن بعد / حد النِّصاب</strong>). ولا تتحدث الأنواع البكتيرية المختلفة <strong>«بلغة واحدة»</strong>، بل يتعرف كل نوع على إشارات نوعه نفسه. وفي المستقبل، تتيح مثبطات التواصل تعطيل البكتيريا الممرضة دون قتلها بما يحد من مقاومة المضادات الحيوية.
+                    `;
+
+                    document.getElementById('quorum-density-slider').addEventListener('input', (e) => {
+                        bacteriaDensity = parseInt(e.target.value, 10);
+                        renderControlsForMode();
+                    });
+
+                    document.getElementById('btn-q-diff-lang').addEventListener('click', () => {
+                        quorumDifferentLang = !quorumDifferentLang;
+                        renderControlsForMode();
+                    });
+
+                    document.getElementById('btn-q-inhibitor').addEventListener('click', () => {
+                        quorumInhibitorDrug = !quorumInhibitorDrug;
+                        renderControlsForMode();
+                    });
+                } else {
+                    const currentDis = disorderCases[selectedDisorderIndex];
+                    modeBadge.textContent = 'الوضع ج: أمراض الأغشية والهيكل';
+                    liveStatus.textContent = `دراسة حالة: ${currentDis.title}`;
+
+                    bar.innerHTML = `
+                        <div class="flex flex-wrap items-center gap-2">
+                            ${disorderCases.map((d, idx) => `
+                                <button type="button" data-disidx="${idx}" class="dis-select-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${idx === selectedDisorderIndex ? 'bg-purple-800 text-white border-purple-900' : 'bg-white text-slate-800 border-slate-300 hover:bg-purple-50'}">
+                                    ${d.code}
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+
+                    inspectorTitle.textContent = currentDis.title;
+                    inspectorBody.innerHTML = `
+                        <p class="mb-2.5">${currentDis.summary}</p>
+                        <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 text-teal-950 text-xs font-bold">
+                            🩺 الأهمية البحثية والطبية: ${currentDis.therapyNote}
+                        </div>
+                    `;
+
+                    bar.querySelectorAll('.dis-select-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            selectedDisorderIndex = parseInt(btn.getAttribute('data-disidx'), 10);
+                            renderControlsForMode();
+                        });
+                    });
+                }
+            }
+
+            // رسم الوضع أ: نقل الإشارة الخلوية
+            function drawSignalingLab() {
+                // خلفية الغشاء المفسفر والسيتوسول والنواة
+                lctx.save();
+                lctx.fillStyle = '#e0e7ff';
+                lctx.beginPath();
+                lctx.roundRect(lw * 0.36, 40, lw * 0.59, lh - 75, 28);
+                lctx.fill();
+
+                // طبقة غشاء الدهون المفسفرة الرأسية
+                const memX = lw * 0.36;
+                for (let y = 55; y < lh - 50; y += 18) {
+                    lctx.fillStyle = '#6366f1';
+                    lctx.beginPath();
+                    lctx.arc(memX, y, 6.5, 0, Math.PI * 2);
+                    lctx.fill();
+
+                    lctx.strokeStyle = '#312e81';
+                    lctx.lineWidth = 1.5;
+                    lctx.beginPath();
+                    lctx.moveTo(memX + 6, y);
+                    lctx.lineTo(memX + 18, y);
+                    lctx.stroke();
+                }
+
+                // المستقبل البروتيني على الغشاء
+                lctx.fillStyle = '#e11d48';
+                lctx.beginPath();
+                lctx.roundRect(memX - 10, lh * 0.44 - 22, 26, 44, 6);
+                lctx.fill();
+
+                lctx.fillStyle = '#1e293b';
+                lctx.font = '800 12px Cairo, sans-serif';
+                lctx.textAlign = 'center';
+                lctx.fillText('خارج الخلية', lw * 0.18, 65);
+                lctx.fillText('مُستقبِل (قفل ومفتاح)', memX + 4, lh * 0.44 - 32);
+                lctx.fillText('السيتوسول / الرسول الثاني', lw * 0.56, 65);
+
+                // النواة والحمض النووي DNA
+                const nucX = lw * 0.78;
+                const nucY = lh * 0.56;
+                lctx.fillStyle = '#c7d2fe';
+                lctx.strokeStyle = '#4338ca';
+                lctx.lineWidth = 3;
+                lctx.beginPath();
+                lctx.ellipse(nucX, nucY, Math.min(115, lw * 0.14), Math.min(82, lh * 0.2), 0, 0, Math.PI * 2);
+                lctx.fill();
+                lctx.stroke();
+
+                lctx.fillStyle = '#1e1b4b';
+                lctx.fillText('نواة + DNA', nucX, nucY - Math.min(62, lh * 0.15));
+
+                // موجة DNA داخل النواة
+                lctx.strokeStyle = (signalMatched && signalingStep >= 4) ? '#059669' : '#475569';
+                lctx.lineWidth = (signalMatched && signalingStep >= 4) ? 3.5 : 2;
+                lctx.beginPath();
+                for (let dx = -45; dx <= 45; dx += 5) {
+                    const dy = Math.sin(dx * 0.12 + simTick * 0.06) * 12;
+                    if (dx === -45) lctx.moveTo(nucX + dx, nucY + dy);
+                    else lctx.lineTo(nucX + dx, nucY + dy);
+                }
+                lctx.stroke();
+
+                // الجزيء المرسل (سداسي مطابق أو دائري غير مطابق)
+                const pulseOffset = Math.sin(simTick * 0.08) * 6;
+                if (signalMatched) {
+                    const lx = signalingStep >= 1 ? memX - 22 : lw * 0.16 + pulseOffset;
+                    const ly = lh * 0.44;
+                    lctx.fillStyle = '#facc15';
+                    lctx.strokeStyle = '#854d0e';
+                    lctx.lineWidth = 2;
+                    lctx.beginPath();
+                    for (let i = 0; i < 6; i++) {
+                        const ang = (i * Math.PI) / 3;
+                        const px = lx + Math.cos(ang) * 13;
+                        const py = ly + Math.sin(ang) * 13;
+                        if (i === 0) lctx.moveTo(px, py);
+                        else lctx.lineTo(px, py);
+                    }
+                    lctx.closePath();
+                    lctx.fill();
+                    lctx.stroke();
+                    lctx.fillStyle = '#713f12';
+                    lctx.font = '800 11px Cairo, sans-serif';
+                    lctx.fillText('إشارة أولية', lx, ly - 20);
+
+                    // الخطوة ٢: الرسول الثاني في السيتوسول
+                    if (signalingStep >= 2) {
+                        for (let m = 0; m < 4; m++) {
+                            const mx = memX + 42 + m * 24 + Math.cos(simTick * 0.05 + m) * 5;
+                            const my = lh * 0.44 + (m - 1.5) * 18 + Math.sin(simTick * 0.05 + m) * 5;
+                            lctx.fillStyle = '#7c3aed';
+                            lctx.beginPath();
+                            lctx.moveTo(mx, my - 6);
+                            lctx.lineTo(mx + 6, my + 5);
+                            lctx.lineTo(mx - 6, my + 5);
+                            lctx.closePath();
+                            lctx.fill();
+                        }
+                    }
+
+                    // الخطوة ٣: استجابات خلوية (تنظيم الأيض)
+                    if (signalingStep >= 3) {
+                        lctx.fillStyle = '#0f766e';
+                        lctx.font = '800 12px Cairo, sans-serif';
+                        lctx.fillText('٣. استجابات خلوية (الأيض)', memX + 105, lh * 0.28);
+                    }
+
+                    // الخطوة ٤: تغير في التعبير الجيني
+                    if (signalingStep >= 4) {
+                        lctx.fillStyle = '#059669';
+                        lctx.font = '900 12px Cairo, sans-serif';
+                        lctx.fillText('٤. تغير التعبير الجيني ✓', nucX, nucY + 34);
+                    }
+                } else {
+                    // جزيء دائري غير مطابق يرتد عند المستقبل
+                    const bounce = Math.abs(Math.sin(simTick * 0.05)) * 45;
+                    const mx = memX - 26 - bounce;
+                    const my = lh * 0.44;
+                    lctx.fillStyle = '#f43f5e';
+                    lctx.beginPath();
+                    lctx.arc(mx, my, 12, 0, Math.PI * 2);
+                    lctx.fill();
+                    lctx.fillStyle = '#be123c';
+                    lctx.font = '800 12px Cairo, sans-serif';
+                    lctx.fillText('شكل غير مطابق (لا يرتبط)', mx, my - 20);
+                }
+
+                lctx.restore();
+            }
+
+            // رسم الوضع ب: تواصل البكتيريا واستشعار النِّصاب
+            function drawQuorumLab() {
+                const pct = Math.min(100, Math.round((bacteriaDensity / 20) * 100));
+                const quorumActive = pct >= 70 && !quorumInhibitorDrug;
+
+                lctx.save();
+                for (let i = 0; i < bacteriaDensity; i++) {
+                    const b = simBacteria[i];
+                    b.x += b.vx;
+                    b.y += b.vy;
+                    b.angle += 0.01;
+                    if (b.x < 40 || b.x > lw - 40) b.vx *= -1;
+                    if (b.y < 55 || b.y > lh - 40) b.vy *= -1;
+
+                    if (quorumActive) {
+                        lctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+                        lctx.beginPath();
+                        lctx.arc(b.x, b.y, 26, 0, Math.PI * 2);
+                        lctx.fill();
+                    }
+
+                    lctx.save();
+                    lctx.translate(b.x, b.y);
+                    lctx.rotate(b.angle);
+                    lctx.fillStyle = quorumActive ? '#0d9488' : '#6d28d9';
+                    lctx.beginPath();
+                    lctx.roundRect(-16, -8, 32, 16, 8);
+                    lctx.fill();
+                    lctx.restore();
+
+                    // جزيئات الإشارة الذهبية حول البكتيريا
+                    if (!quorumInhibitorDrug) {
+                        const sx = b.x + Math.cos(simTick * 0.05 + i) * 20;
+                        const sy = b.y + Math.sin(simTick * 0.05 + i) * 20;
+                        lctx.fillStyle = '#f59e0b';
+                        lctx.beginPath();
+                        lctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
+                        lctx.fill();
+                    }
+                }
+
+                // نوع بكتيري آخر بلغة كيميائية مختلفة إذا تم تفعيله
+                if (quorumDifferentLang) {
+                    for (let j = 0; j < 5; j++) {
+                        const bx = lw * 0.2 + j * (lw * 0.15);
+                        const by = lh * 0.72 + Math.sin(simTick * 0.04 + j) * 18;
+                        lctx.fillStyle = '#db2777';
+                        lctx.beginPath();
+                        lctx.roundRect(bx - 14, by - 7, 28, 14, 7);
+                        lctx.fill();
+                        lctx.fillStyle = '#fbcfe8';
+                        lctx.beginPath();
+                        lctx.arc(bx + 18, by - 8, 3.5, 0, Math.PI * 2);
+                        lctx.fill();
+                    }
+                    lctx.fillStyle = '#9d174d';
+                    lctx.font = '800 12px Cairo, sans-serif';
+                    lctx.textAlign = 'center';
+                    lctx.fillText('نوع بكتيري آخر: لغة إشارة مختلفة', lw * 0.5, lh - 18);
+                }
+
+                if (quorumActive) {
+                    lctx.fillStyle = '#065f46';
+                    lctx.font = '900 14px Cairo, sans-serif';
+                    lctx.textAlign = 'center';
+                    lctx.fillText('✓ تم بلوغ حد النِّصاب: استجابة جماعية منسقة (غشاء حيوي / إضاءة)', lw * 0.5, 58);
+                }
+
+                lctx.restore();
+            }
+
+            // رسم الوضع ج: أمراض الأغشية والهيكل الخلوي
+            function drawDisordersLab() {
+                const d = disorderCases[selectedDisorderIndex];
+                lctx.save();
+                const cx = lw * 0.5;
+                const cy = lh * 0.52;
+
+                // إطار الخلية والغشاء
+                lctx.strokeStyle = selectedDisorderIndex === 0 ? '#e11d48' : '#4c1d95';
+                lctx.lineWidth = 5;
+                lctx.setLineDash(selectedDisorderIndex === 2 ? [12, 8] : []);
+                lctx.beginPath();
+                lctx.roundRect(lw * 0.15, 55, lw * 0.7, lh - 105, 34);
+                lctx.stroke();
+                lctx.setLineDash([]);
+
+                // خيوط الهيكل الخلوي داخل الخلية
+                lctx.strokeStyle = (selectedDisorderIndex >= 2) ? '#f59e0b' : '#0d9488';
+                lctx.lineWidth = 2.2;
+                for (let k = -2; k <= 2; k++) {
+                    const offset = Math.sin(simTick * 0.05 + k) * (selectedDisorderIndex >= 2 ? 12 : 3);
+                    lctx.beginPath();
+                    lctx.moveTo(cx - 90, cy + k * 22);
+                    lctx.quadraticCurveTo(cx, cy + k * 22 + offset, cx + 90, cy + k * 22);
+                    lctx.stroke();
+                }
+
+                lctx.fillStyle = '#0f172a';
+                lctx.font = '900 15px Cairo, sans-serif';
+                lctx.textAlign = 'center';
+                lctx.fillText(d.title, cx, 36);
+
+                lctx.fillStyle = '#334155';
+                lctx.font = '700 12px Cairo, sans-serif';
+                lctx.fillText(`المحور: ${d.code}`, cx, lh - 22);
+                lctx.restore();
+            }
+
+            function runLabAnimation() {
+                lctx.clearRect(0, 0, lw, lh);
+                if (activeLabMode === 'signaling') {
+                    drawSignalingLab();
+                } else if (activeLabMode === 'quorum') {
+                    drawQuorumLab();
+                } else {
+                    drawDisordersLab();
+                }
+                simTick++;
+                requestAnimationFrame(runLabAnimation);
+            }
+
+            document.querySelectorAll('.lab-mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeLabMode = btn.getAttribute('data-labmode');
+                    document.querySelectorAll('.lab-mode-btn').forEach(b => {
+                        const isAct = b.getAttribute('data-labmode') === activeLabMode;
+                        b.classList.toggle('active', isAct);
+                        b.classList.toggle('text-slate-800', !isAct);
+                    });
+                    renderControlsForMode();
+                });
+            });
+
+            renderControlsForMode();
+            runLabAnimation();
+
+            // =========================================================================
+            // ٢. نظام الاختبارات الثلاثة: التمهيدي، المرحلية، والنهائي الشامل
+            // =========================================================================
+            const diagnosticQuestions = [
+                {
+                    id: 'd1',
+                    question: 'رغم أن جميع خلايا الجسم تمتلك الجينات نفسها، لماذا تختلف في سلوكها وتكيّفها مع التغيرات؟',
+                    options: [
+                        'لأنها لا تستخدم كل ما لديها من الجينات في جميع الأوقات ويمكن إيقاف وتفعيل عمليات خلوية مختلفة',
+                        'لأن الخلايا تفقد جيناتها تدريجياً بعد الولادة',
+                        'لأن غشاء الخلية يمنع أي تفاعل كيميائي داخل الخلية',
+                        'لأن الجينات تعمل فقط في خلايا الجلد دون غيرها'
+                    ],
+                    correct: 0,
+                    explanation: 'تكيّف الخلية لسلوكها يعتمد على تنظيم استخدام الجينات والعمليات الخلوية بحسب الظروف المحيطة، ويلعب غشاء الخلية دوراً محورياً في ذلك.'
+                },
+                {
+                    id: 'd2',
+                    question: 'ما المكونات الأربعة الأساسية التي يتضمنها أي نظام اتصالات؟',
+                    options: [
+                        'إشارة من مصدر، وسيلة لنقل الإشارة، مُستقبِل للإشارة في وجهتها، وطريقة لقراءة الإشارة',
+                        'نواة، ميتوكوندريا، ريبوسومات، وجدار خلوي فقط',
+                        'إشارة كيميائية فقط دون حاجة لمستقبل أو قراءة',
+                        'مضخة أيونية، جليكوجين، ورايبوزوم فقط'
+                    ],
+                    correct: 0,
+                    explanation: 'يتضمن أي نظام اتصالات: (١) إشارة من مصدر، (٢) وسيلة لنقلها، (٣) مُستقبِلاً في وجهتها، (٤) وطريقة لقراءة الإشارة وفهم مضمونها والتصرف بناءً عليها.'
+                },
+                {
+                    id: 'd3',
+                    question: 'أين توجد «الإشارات الأولى أو الأساسية» في التواصل الخلوي وكيف تتعرف عليها الخلية؟',
+                    options: [
+                        'في السوائل المحيطة بالخلية وتتلامس مع غشاء الخلية وتتعرف عليها عبر بروتينات مستقبلة',
+                        'داخل النواة فقط ولا تلامس غشاء الخلية إطلاقاً',
+                        'داخل الحمض النووي DNA مباشرة دون بروتينات',
+                        'في الهواء الخارجي بعيداً عن السوائل المحيطة بالخلية'
+                    ],
+                    correct: 0,
+                    explanation: 'تكون الإشارات الأولى في السوائل المحيطة بالخلية وتتعرف عليها الخلية عن طريق بروتينات مستقبلة موجودة في غشاء الخلية.'
+                },
+                {
+                    id: 'd4',
+                    question: 'ما وظيفة غشاء الخلية (غشاء دهون مُفسفرة) في تواصل الخلية؟',
+                    options: [
+                        'يمكّن الخلية من تكييف سلوكها وينسّق نشاطها مع الخلايا الأخرى وأجزاء الجسم والعالم الخارجي',
+                        'يمنع الخلية من الاستجابة لأي إشارة خارجية على الإطلاق',
+                        'يحل محل الحمض النووي DNA داخل النواة',
+                        'يمنع مرور جميع الجزيئات بما فيها الماء والأيونات دائماً'
+                    ],
+                    correct: 0,
+                    explanation: 'غشاء الخلية مفتاح قدرة الخلية على تغيير سلوكها وتنسيق نشاطها مع الخلايا الأخرى وأجزاء الجسم والعالم الخارجي.'
+                }
+            ];
+
+            const formativeByModule = {
+                mod1: [
+                    {
+                        id: 'f1_1',
+                        question: 'بماذا يُشبَّه الترابط المحدد للغاية بين المُستقبِل والإشارة الكيميائية؟',
+                        options: [
+                            'القفل والمفتاح (وكذلك تناسب الإنزيم والركيزة)',
+                            'الطفو على سطح الماء',
+                            'الانقسام العشوائي للخلايا',
+                            'الانتشار الحراري العشوائي فقط'
+                        ],
+                        correct: 0,
+                        explanation: 'الترابط بين المُستقبِل والإشارة الكيميائية محدد للغاية مثل القفل والمفتاح وبنفس طريقة تناسب الإنزيم والركيزة معاً.'
+                    },
+                    {
+                        id: 'f1_2',
+                        question: 'ماذا يُصدر المُستقبِل من سطحه الداخلي إلى السيتوسول فور الارتباط بالإشارة الأولية؟',
+                        options: [
+                            '«الإشارة الثانية» أو «الرسول الثاني»',
+                            'جداراً خلوياً جديداً',
+                            'غلافاً نووياً إضافياً',
+                            'أجساماً مضادة في الدم مباشرة'
+                        ],
+                        correct: 0,
+                        explanation: 'بمجرد الارتباط، يتسبب المُستقبِل في إصدار «الإشارة الثانية» أو «الرسول الثاني» من السطح الداخلي للغشاء إلى السيتوسول / العصارة الخلوية.'
+                    },
+                    {
+                        id: 'f1_3',
+                        question: 'ما المقصود بـ «نقل الإشارات» في سياق تعاقب الإشارات داخل الخلية؟',
+                        options: [
+                            'سلسلة الإشارات المتعاقبة التي تربط بروتين الغشاء بعملية التمثيل الغذائي أو الأيض وتحدث تغييراً في سلوك الخلية',
+                            'نقل الخلية بأكملها من مكان إلى آخر',
+                            'إتلاف السيتوسول لإيقاف التفاعلات',
+                            'فصل النواة عن الخلية'
+                        ],
+                        correct: 0,
+                        explanation: 'يوجد غالباً «تعاقب» من الإشارات يربط بروتين الغشاء بعملية التمثيل الغذائي أو الأيض، وتُسمى هذه العملية «نقل الإشارات».'
+                    }
+                ],
+                mod2: [
+                    {
+                        id: 'f2_1',
+                        question: 'كيف تتواصل الخلايا العصبية مع الخلايا العضلية في جسم الإنسان؟',
+                        options: [
+                            'لتنسيق الحركة مثل تحفيز الخلايا العضلية للانقباض',
+                            'لإيقاف التنفس تماماً',
+                            'لتحويل العضلات إلى خلايا دم بيضاء',
+                            'لمنع انقباض العضلات دائماً'
+                        ],
+                        correct: 0,
+                        explanation: 'تتواصل الخلايا العصبية مع الخلايا العضلية لتنسيق الحركة، مثل تحفيز الخلايا العضلية للانقباض.'
+                    },
+                    {
+                        id: 'f2_2',
+                        question: 'ماذا تُسمى العملية التي تكشف من خلالها البكتيريا تركيز جزيئات الإشارة لتعرف أعدادها في محيطها؟',
+                        options: [
+                            'استشعار الأمان عن بعد (استشعار النِّصاب)',
+                            'التمثيل الضوئي',
+                            'التنفس اللاهوائي فقط',
+                            'الترشيح الكلوي'
+                        ],
+                        correct: 0,
+                        explanation: 'تستطيع البكتيريا الكشف عن تركيز الجزيئات الناقلة للإشارات لتعرف أعدادها في محيطها، وسُمّيت هذه العملية «استشعار الأمان عن بعد».'
+                    },
+                    {
+                        id: 'f2_3',
+                        question: 'هل تتحدث جميع أنواع البكتيريا «بلغة واحدة» عند التواصل الكيميائي؟',
+                        options: [
+                            'لا؛ تستخدم الأنواع المختلفة جزيئات إشارة مختلفة ويمكن لكل نوع تحديد معلومات أفراد نوعه نفسه',
+                            'نعم؛ تستخدم جميع البكتيريا الجزيء الكيميائي نفسه تماماً',
+                            'لا تتواصل البكتيريا مع بعضها إطلاقاً',
+                            'تتواصل البكتيريا بالضوء المرئي فقط'
+                        ],
+                        correct: 0,
+                        explanation: 'تستخدم البكتيريا المختلفة جزيئات إشارة مختلفة بحيث لا تتحدث جميع الأنواع «بلغة واحدة»، بل يحدد كل نوع معلومات أفراد نوعه نفسه.'
+                    }
+                ],
+                mod3: [
+                    {
+                        id: 'f3_1',
+                        question: 'أيٌّ من الأمراض التالية يرتبط بعطل أو خلل في البروتينات المشاركة في نقل المواد عبر الغشاء؟',
+                        options: [
+                            'الكوليرا والتليف الكيسي (الأكياس الليفية)',
+                            'قصر النظر فقط',
+                            'كسور العظام الناتجة عن السقوط',
+                            'حروق الشمس البسيطة فقط'
+                        ],
+                        correct: 0,
+                        explanation: 'من أمثلة الأمراض التي تسببها بروتينات النقل: الكوليرا والتليف الكيسي (الأكياس الليفية).'
+                    },
+                    {
+                        id: 'f3_2',
+                        question: 'ما الذي يحدث في مرض الضمور العضلي (DMD) فيما يتعلق بالهيكل الخلوي وغشاء الخلية؟',
+                        options: [
+                            'يتم إنتاج بروتين خاطئ يمنع ترسيخ الهيكل الخلوي بالغشاء فيفقد الدعم الهيكلي ويصبح الغشاء مُنفذاً جداً',
+                            'يزداد سمك جدار الخلية النباتية في العضلات',
+                            'تتحول الخلايا العضلية إلى خلايا عصبية',
+                            'يتوقف إنتاج الأكسجين في الرئتين'
+                        ],
+                        correct: 0,
+                        explanation: 'في مرض الضمور العضلي (DMD) يُنتج بروتين خاطئ يمنع ترسيخ الهيكل الخلوي مع غشاء الخلية، فيُفقد الدعم الهيكلي ويصبح الغشاء مُنفذاً جداً.'
+                    },
+                    {
+                        id: 'f3_3',
+                        question: 'بماذا يرتبط مرض الزهايمر ومرض باركنسون (الرعاش) وفق الأبحاث الحديثة المشار إليها في النص؟',
+                        options: [
+                            'بعيب في الهيكل الخلوي وتفاعله مع غشاء الخلية',
+                            'بزيادة عدد الكروموسومات في خلايا الجلد',
+                            'بغياب الكلوروفيل في الأنسجة',
+                            'بزيادة سمك قشرة الرأس'
+                        ],
+                        correct: 0,
+                        explanation: 'أظهرت الأبحاث الحديثة أن الزهايمر ومرض باركنسون (الرعاش) مرتبطان بعيب في الهيكل الخلوي وتفاعله مع غشاء الخلية.'
+                    }
+                ]
+            };
+
+            const finalExamQuestions = [
+                {
+                    id: 'fn1',
+                    question: 'إذا أرسل باحث رسالة بريد إلكتروني لصديق لتحديد موعد، ثم قرأ الصديق الرسالة وأكد الموعد؛ فأي خطوة من خطوات الاتصال الأربع تقابل «قراءة الصديق للرسالة وفهم مضمونها والتصرف بناءً عليها»؟',
+                    options: [
+                        'الخطوة ٤: طريقة لقراءة الإشارة لفهم مضمونها والتصرف بناءً عليها',
+                        'الخطوة ١: وجود إشارة من مصدر فقط',
+                        'الخطوة ٢: انقطاع وسيلة النقل',
+                        'غياب المُستقبِل تماماً'
+                    ],
+                    correct: 0,
+                    explanation: 'الخطوة الرابعة في أي نظام اتصالات هي وجود طريقة لقراءة الإشارة بحيث يمكن فهم مضمونها ومن ثم التصرف بناءً عليها.'
+                },
+                {
+                    id: 'fn2',
+                    question: 'كيف يمكن لخلية من جنين بشري أن تصبح خلية دماغ بينما تصبح خلية أخرى خلية كبدية رغم امتلاك كليهما الجينات نفسها؟',
+                    options: [
+                        'عبر اختلاف الإشارات الخلوية وتنظيم تشغيل الجينات والعمليات الخلوية المتخصصة لكل مسار تمايز',
+                        'لأن خلية الكبد تفقد نصف جيناتها أثناء الانقسام',
+                        'لأن خلية الدماغ لا تحتوي على غشاء خلوي',
+                        'لأن الإشارات الكيميائية لا تؤثر في الخلايا الجنينية'
+                    ],
+                    correct: 0,
+                    explanation: 'رغم تشابه الجينات، تختلف سلوكيات الخلايا وتمايزها لأنها لا تستخدم كل جيناتها في كل وقت، وتستجيب للإشارات وتكيّف نشاطها.'
+                },
+                {
+                    id: 'fn3',
+                    question: 'ما الدور المزدوج الذي يلعبه «الرسول الثاني» في السيتوسول بعد ارتباط الإشارة الأولية بالمُستقبِل؟',
+                    options: [
+                        'نقل الإشارة من السطح الداخلي للغشاء إلى السيتوسول وإحداث تغيير في سلوك الخلية عبر تحفيز أو إعاقة التمثيل الغذائي / الأيض',
+                        'تحليل الحمض النووي DNA وإخراجه من النواة',
+                        'منع الإشارة الأولية من الوصول إلى الغشاء',
+                        'استبدال غشاء الدهون المفسفرة'
+                    ],
+                    correct: 0,
+                    explanation: 'يُصدر الرسول الثاني من السطح الداخلي للغشاء إلى السيتوسول ليُحدث تغييراً في سلوك الخلية عبر تحفيز أو إعاقة التمثيل الغذائي أو الأيض ضمن سلسلة نقل الإشارات.'
+                },
+                {
+                    id: 'fn4',
+                    question: 'كيف يمكن أن يفيد البحث في «استشعار الأمان عن بعد» لدى البكتيريا الممرضة في تطوير علاجات مستقبلية؟',
+                    options: [
+                        'بتصميم علاجات تعطّل تواصل البكتيريا الضارة دون قتلها مباشرة، مما يحد من نشوء مقاومة المضادات الحيوية',
+                        'بزيادة سرعة انتشار العدوى بين الخلايا',
+                        'بإلغاء جميع البكتيريا النافعة في البيئة والبحار',
+                        'بتحويل الخلايا السليمة إلى خلايا سرطانية'
+                    ],
+                    correct: 0,
+                    explanation: 'فهم كيفية تواصل البكتيريا واستشعار كثافتها يفتح المجال لتدخلات تعطل إشاراتها دون قتلها، مما يقلل ضغط الانتخاب المؤدي لمقاومة المضادات الحيوية.'
+                },
+                {
+                    id: 'fn5',
+                    question: 'كيف يمكن أن يرتبط خلل «موت الخلايا المُبرمج» بحدوث مرض السرطان؟',
+                    options: [
+                        'عندما تفشل الآليات المنظمة لانقسام الخلايا أو لا تستجيب الخلية لـ «إشارات الموت» التي تقود إلى تدمير الخلية المنظمة ذاتياً، فتتراكم خلايا غير منظمة',
+                        'عندما يزداد موت الخلايا المبرمج في الأنسجة السليمة فقط',
+                        'عندما يختفي السيتوبلازم من الخلايا الطبيعية',
+                        'عندما يتوقف ارتباط الجزيئات بالهواء'
+                    ],
+                    correct: 0,
+                    explanation: 'موت الخلايا المُبرمج («انتحار الخلايا») عملية تسيطر عادة على عدد الخلايا استجابة لـ «إشارات الموت»؛ وفشل تنظيم الانقسام أو موت الخلايا المبرمج يرتبط بالسرطان.'
+                },
+                {
+                    id: 'fn6',
+                    question: 'لماذا يُعد فهم آلية فشل الأغشية والهيكل الخلوي في نقل الإشارات مهماً في البحوث الطبية؟',
+                    options: [
+                        'لأنه يفتح فرصة لتصميم علاجات جديدة واكتشاف طرائق وقاية جديدة من الأمراض المرتبطة بالخلل الخلوي',
+                        'لأنه يثبت استحالة علاج أي مرض خلوي في المستقبل',
+                        'لأنه يغني عن دراسة وظائف البروتينات والأغشية',
+                        'لأنه يقتصر على دراسة الخلايا الميتة فقط'
+                    ],
+                    correct: 0,
+                    explanation: 'فهم كيفية تحول الأغشية والهيكل الخلوي إلى حالة غير فعّالة وسلوك الخلايا الخاطئ يمكّن الباحثين من ابتكار علاجات وطرائق وقاية جديدة.'
+                }
+            ];
+
+            // تتبع الإجابات في جميع الاختبارات الثلاثة
+            const userQuizState = {
+                diag: {},
+                form: {},
+                final: {}
+            };
+            let activeFormModule = 'mod1';
+
+            function createQuestionCard(q, prefix, answeredMap, onSelectCb) {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between';
+
+                const hasAnswered = answeredMap[q.id] !== undefined;
+                const chosenIdx = answeredMap[q.id];
+
+                const optsHtml = q.options.map((opt, idx) => {
+                    let extraCls = 'border-slate-200 bg-slate-50/70 hover:bg-purple-50 hover:border-purple-400 text-slate-800';
+                    let sign = '';
+
+                    if (hasAnswered) {
+                        if (idx === q.correct) {
+                            extraCls = 'border-emerald-500 bg-emerald-50 text-emerald-950';
+                            sign = '✓';
+                        } else if (idx === chosenIdx && chosenIdx !== q.correct) {
+                            extraCls = 'border-rose-500 bg-rose-50 text-rose-950';
+                            sign = '✕';
+                        } else {
+                            extraCls = 'border-slate-200 bg-slate-50/50 text-slate-500 opacity-65';
+                        }
+                    }
+
+                    return `
+                        <button
+                            type="button"
+                            ${hasAnswered ? 'disabled' : ''}
+                            data-qid="${q.id}"
+                            data-opt="${idx}"
+                            class="${prefix}-opt w-full text-right px-4 py-2.5 rounded-xl border-2 ${extraCls} text-xs sm:text-sm font-bold transition flex items-center justify-between gap-2"
+                        >
+                            <span>${opt}</span>
+                            <span class="font-black text-base ${idx === q.correct && hasAnswered ? 'text-emerald-600' : (idx === chosenIdx && hasAnswered ? 'text-rose-600' : '')}">${sign}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                let expHtml = '';
+                if (hasAnswered) {
+                    const isCorrect = chosenIdx === q.correct;
+                    expHtml = `
+                        <div class="mt-4 p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed border ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-amber-50 border-amber-200 text-slate-800'}">
+                            <strong class="${isCorrect ? 'text-emerald-700' : 'text-amber-800'}">${isCorrect ? '✓ إجابة صحيحة — التفسير العلمي:' : '💡 مراجعة علمية — التفسير:'}</strong> ${q.explanation}
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-sm sm:text-base leading-relaxed mb-3.5">${q.question}</h3>
+                        <div class="space-y-2">${optsHtml}</div>
+                    </div>
+                    ${expHtml}
+                `;
+
+                card.querySelectorAll(`.${prefix}-opt`).forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const qid = e.currentTarget.getAttribute('data-qid');
+                        const opt = parseInt(e.currentTarget.getAttribute('data-opt'), 10);
+                        if (answeredMap[qid] !== undefined) return;
+                        answeredMap[qid] = opt;
+                        onSelectCb();
+                    });
+                });
+
+                return card;
+            }
+
+            function calcScore(questionsArr, answeredMap) {
+                let sc = 0;
+                questionsArr.forEach(q => {
+                    if (answeredMap[q.id] === q.correct) sc++;
+                });
+                return sc;
+            }
+
+            function updateGlobalProgress() {
+                const allFormQuestions = [...formativeByModule.mod1, ...formativeByModule.mod2, ...formativeByModule.mod3];
+                const totalQ = diagnosticQuestions.length + allFormQuestions.length + finalExamQuestions.length;
+                const answeredTotal =
+                    Object.keys(userQuizState.diag).length +
+                    Object.keys(userQuizState.form).length +
+                    Object.keys(userQuizState.final).length;
+
+                const pct = Math.round((answeredTotal / totalQ) * 100);
+                document.getElementById('global-progress-bar').style.width = `${pct}%`;
+                document.getElementById('global-progress-text').textContent = `${pct}%`;
+            }
+
+            // رسم الاختبار التمهيدي
+            function renderDiagnostic() {
+                const grid = document.getElementById('diag-questions-grid');
+                grid.innerHTML = '';
+                diagnosticQuestions.forEach(q => {
+                    grid.appendChild(createQuestionCard(q, 'diag', userQuizState.diag, () => {
+                        renderDiagnostic();
+                        updateGlobalProgress();
+                    }));
+                });
+
+                const sc = calcScore(diagnosticQuestions, userQuizState.diag);
+                document.getElementById('diag-score-text').textContent = `${sc} / ${diagnosticQuestions.length}`;
+
+                const banner = document.getElementById('diag-summary-banner');
+                if (Object.keys(userQuizState.diag).length === diagnosticQuestions.length) {
+                    banner.classList.remove('hidden');
+                    banner.textContent = `أتممت الاختبار التمهيدي بنتيجة (${sc} من ${diagnosticQuestions.length}). يمكنك الآن الانتقال إلى المختبر التفاعلي أو الاختبارات المرحلية.`;
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+
+            // رسم الاختبارات المرحلية
+            function renderFormative() {
+                const grid = document.getElementById('form-questions-grid');
+                grid.innerHTML = '';
+                const modQuestions = formativeByModule[activeFormModule];
+
+                modQuestions.forEach(q => {
+                    grid.appendChild(createQuestionCard(q, 'form', userQuizState.form, () => {
+                        renderFormative();
+                        updateGlobalProgress();
+                    }));
+                });
+
+                const allForm = [...formativeByModule.mod1, ...formativeByModule.mod2, ...formativeByModule.mod3];
+                const totalFormScore = calcScore(allForm, userQuizState.form);
+                document.getElementById('form-total-score-text').textContent = `${totalFormScore} / ${allForm.length}`;
+
+                const banner = document.getElementById('form-summary-banner');
+                if (Object.keys(userQuizState.form).length === allForm.length) {
+                    banner.classList.remove('hidden');
+                    banner.textContent = `أحسنت! أتممت جميع الاختبارات المرحلية للوحدات الثلاث بمجموع (${totalFormScore} من ${allForm.length}).`;
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+
+            // رسم الاختبار النهائي الشامل
+            function renderFinalExam() {
+                const grid = document.getElementById('final-questions-grid');
+                grid.innerHTML = '';
+                finalExamQuestions.forEach(q => {
+                    grid.appendChild(createQuestionCard(q, 'final', userQuizState.final, () => {
+                        renderFinalExam();
+                        updateGlobalProgress();
+                    }));
+                });
+
+                const sc = calcScore(finalExamQuestions, userQuizState.final);
+                document.getElementById('final-score-text').textContent = `${sc} / ${finalExamQuestions.length}`;
+
+                const certBanner = document.getElementById('final-certificate-banner');
+                if (Object.keys(userQuizState.final).length === finalExamQuestions.length) {
+                    certBanner.classList.remove('hidden');
+                    const pct = Math.round((sc / finalExamQuestions.length) * 100);
+                    document.getElementById('cert-title').textContent = `النتيجة النهائية: ${sc} من ${finalExamQuestions.length} (${pct}%)`;
+                    if (pct >= 85) {
+                        document.getElementById('cert-badge').textContent = '★';
+                        document.getElementById('cert-desc').textContent = 'ممتاز جداً! أظهرت فهماً متقدماً وشاملاً لآليات تواصل الخلايا ونقل الإشارات واستشعار النِّصاب وأمراض الأغشية والهيكل الخلوي.';
+                    } else if (pct >= 60) {
+                        document.getElementById('cert-badge').textContent = '✓';
+                        document.getElementById('cert-desc').textContent = 'جيد جداً! يمكنك مراجعة الشروحات أو المختبر التفاعلي لتعزيز بعض النقاط ثم إعادة المحاولة للوصول إلى أعلى إتقان.';
+                    } else {
+                        document.getElementById('cert-badge').textContent = '!';
+                        document.getElementById('cert-desc').textContent = 'ننصح بمراجعة قسم الشرح العلمي وتجربة أوضاع المختبر الثلاثة ثم إعادة الاختبار النهائي.';
+                    }
+                } else {
+                    certBanner.classList.add('hidden');
+                }
+            }
+
+            // أحداث التبويب وإعادة المحاولة
+            document.querySelectorAll('.module-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeFormModule = btn.getAttribute('data-formmod');
+                    document.querySelectorAll('.module-tab-btn').forEach(b => {
+                        b.classList.toggle('active', b.getAttribute('data-formmod') === activeFormModule);
+                    });
+                    renderFormative();
+                });
+            });
+
+            document.getElementById('btn-retry-diag').addEventListener('click', () => {
+                userQuizState.diag = {};
+                renderDiagnostic();
+                updateGlobalProgress();
+            });
+
+            document.getElementById('btn-retry-form').addEventListener('click', () => {
+                userQuizState.form = {};
+                renderFormative();
+                updateGlobalProgress();
+            });
+
+            function resetFinalQuiz() {
+                userQuizState.final = {};
+                renderFinalExam();
+                updateGlobalProgress();
+            }
+
+            document.getElementById('btn-retry-final').addEventListener('click', resetFinalQuiz);
+            document.getElementById('btn-retake-final-bottom').addEventListener('click', resetFinalQuiz);
+
+            renderDiagnostic();
+            renderFormative();
+            renderFinalExam();
+            updateGlobalProgress();
+        });
+    </script>
+</body>
+</html>
